@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Wilderness Survival</title>
+    </head>
+    <body>
+        <script>
+            //Fields
+            var horizontalLines = "__________________________"; //Used for drawing map
+            var bigFootCoordinates = [0, 0]; // row, col
+
+            //Functions
+            function drawMap() {
+                // displays the formatted map
+                var header = "\t\t| A || B || C || D || E |";
+                var mapDisplay = addNewLine(header, "\t\t" + horizontalLines);
+                for (row = 0; row < map.length; row++) { //Loops through each sub-array of the map array
+                    let rowHeader = " " + (row + 1) + "\t | ";
+                    for (col = 0; col < map[row].length; col++) { //Loops through each element of each sub-array
+                        let str = " " + map[row][col] + " | ";
+                        rowHeader = rowHeader + str; 
+                    }
+                    mapDisplay = addNewLine(mapDisplay, rowHeader);
+                    mapDisplay = addNewLine(mapDisplay, "_____");
+                }
+                alert(mapDisplay);
+            }
+
+            function addNewLine(originalString, addOn) {
+                // concatenates the addOn string with "\n" to the originalString and returns it
+                let newString = originalString + "\n" + addOn;
+                return newString;
+            }
+
+            //Main Code
+            var map = [ ["L", "L", "W", "L", "L"], ["L", "L", "L", "L", "L"], ["L", "W", "X", "L", "L"], ["L", "W", "L", "L", "W"], ["L", "L", "L", "L", "L"] ];
+            drawMap();
+
+            
+        </script>
+    </body>
+</html>
