@@ -8,24 +8,29 @@
     <body>
         <script>
             //Fields
-            var horizontalLines = "__________________________"; //Used for drawing map
             var bigFootCoordinates = [0, 0]; // row, col
 
             //Functions
-            function drawMap() {
+            function displayMap() {
                 // displays the formatted map
-                var header = "\t\t| A || B || C || D || E |";
+                var header = "\t\t|   A   |   B   |   C   |   D   |   E   |";
+                var horizontalLines = "______________________________";
                 var mapDisplay = addNewLine(header, "\t\t" + horizontalLines);
                 for (row = 0; row < map.length; row++) { //Loops through each sub-array of the map array
                     let rowHeader = " " + (row + 1) + "\t | ";
                     for (col = 0; col < map[row].length; col++) { //Loops through each element of each sub-array
-                        let str = " " + map[row][col] + " | ";
+                        let str = " " + map[row][col] + "      ";
                         rowHeader = rowHeader + str; 
                     }
                     mapDisplay = addNewLine(mapDisplay, rowHeader);
                     mapDisplay = addNewLine(mapDisplay, "_____");
                 }
                 alert(mapDisplay);
+            }
+
+            function displayGuide() {
+                // displays the guide for the map
+                alert("'X' = Your current location.\n'L' = Land, undiscovered and could contain resources like food.\n'W' = Water, you need a canoe to travel to that cell. You can also catch fish. Bigfoot will never be in one of these cells.\n ' ' = Land, already discovered and contains no more resources.\n 'P' = Portal, there are two of these on the map (hidden in an 'L' cell until discovered) if you travel to one of these cells you will be teleported to the other one. Bigfoot can also travel through these.");
             }
 
             function addNewLine(originalString, addOn) {
@@ -36,9 +41,9 @@
 
             //Main Code
             var map = [ ["L", "L", "W", "L", "L"], ["L", "L", "L", "L", "L"], ["L", "W", "X", "L", "L"], ["L", "W", "L", "L", "W"], ["L", "L", "L", "L", "L"] ];
-            drawMap();
+            displayMap();
 
-            
+            displayGuide();
         </script>
     </body>
 </html>
