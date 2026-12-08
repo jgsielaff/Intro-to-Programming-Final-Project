@@ -47,20 +47,64 @@
                 return Math.floor(num);
             }
 
-            //Main Code
-            var map = [ ["", "", "", "", ""], ["", "", "", "", ""], ["", "", "", "", ""], ["", "", "", "", ""], ["", "", "", "", ""] ];
-            // Randomly create map
-            for (row = 0; row < map.length; row++) {
-                for (col = 0; col < map[row].length; col++) {
-                    var decider = Math.random();
-                    if (decider < 0.84) {
-                        map[row][col] = "L";
+            function checkAdjacent(row, col) {
+                // Returns true if all adjacent spaces are land ("L"), otherwise false
+                if (map[row - 1][col] == "L") { //check north
+                    if (map[row][col + 1] == "L") {// check east
+                        if (map[row + 1][col] == "L") { //check south
+                            if (map[row][col - 1] == "L") { //check west
+                                return true;
+                            } else {
+                                return false;
+                            }
+                        } else {
+                            return false;
+                        }
                     } else {
-                        map[row][col] = "W";
+                        return false;
                     }
+                } else {
+                    return false;
                 }
             }
+
+            function checkDiagnol(row, col) {
+                // Returns true if all cells 1 diagnol space away from the cell with the coordinates (row, col)
+                if (map[row - 1][col - 1] == "L") { // check northwest
+                    if (map[row - 1][col + 1] == "L") { //check northeast
+                        if (map[row + 1][col + 1] == "L") { //check southeast
+                            if (map[row + 1][col - 1] == "L") {// check southwest
+                                return true;    
+                            } else {
+                                return false;
+                            }
+                        } else {
+                            return false;
+                        }
+                    } else {
+                        return false;
+                    }
+                } else {
+                    return false;
+                }
+            }
+
+            //Main Code
+            var map = [ ["L", "L", "L", "L", "L"], ["L", "L", "L", "L", "L"], ["L", "L", "L", "L", "L"], ["L", "L", "L", "L", "L"], ["L", "L", "L", "L", "L"] ];
+            // Randomly add water to map
+            var numWater = 0;
+            while (numWater < 4) {
+                let row = getRandomInt(1, 4);
+                let col = getRandomInt(1, 4);
+                let valid1 = checkAdjacent(row, col) && checkDiagnol(row, col);
+                if ((valid == true) && ((row != 2) && (col != 2))) { //make sure cell isn't adjacent to another water cell or is the player's starting spot.
+                    map[row][col] = "W"
+                    numWater++
+                }
+            }
+
             map[2][2] = "X"; //Assign player starting position
+            
             var attempts = 0;
             do {
                 portalA[0] = getRandomInt(0, 5);
