@@ -9,6 +9,8 @@
         <script>
             //Fields
             var bigFootCoordinates = [0, 0]; // row, col
+            var portalA = [0, 0];
+            var portalB = [0, 0];
 
             //Functions
             function displayMap() {
@@ -39,8 +41,51 @@
                 return newString;
             }
 
+            function getRandomInt(min, max) {
+                // Returns a random integer from min (inclusive) to max (exclusive)
+                let num = (Math.random() * (max - min)) + min;
+                return Math.floor(num);
+            }
+
             //Main Code
-            var map = [ ["L", "L", "W", "L", "L"], ["L", "L", "L", "L", "L"], ["L", "W", "X", "L", "L"], ["L", "W", "L", "L", "W"], ["L", "L", "L", "L", "L"] ];
+            var map = [ ["", "", "", "", ""], ["", "", "", "", ""], ["", "", "", "", ""], ["", "", "", "", ""], ["", "", "", "", ""] ];
+            // Randomly create map
+            for (row = 0; row < map.length; row++) {
+                for (col = 0; col < map[row].length; col++) {
+                    var decider = Math.random();
+                    if (decider < 0.84) {
+                        map[row][col] = "L";
+                    } else {
+                        map[row][col] = "W";
+                    }
+                }
+            }
+            map[2][2] = "X"; //Assign player starting position
+            var attempts = 0;
+            do {
+                portalA[0] = getRandomInt(0, 5);
+                portalA[1] = getRandomInt(0, 5);
+                attempts++;
+                if (attempts == 10) {
+                    portalA[0] = 1;
+                    portalA[1] = 1;
+                    map[1][1] = "L";
+                    break;
+                }
+            } while ((portalA[0] == 2 && portalA[1] == 2) || (map[portalA[0]][portalA[1]] == "W")); //Make sure the portal's coordinates aren't the player's start or water
+            attempts = 0; //Reset for next portal
+            do {
+                portalB[0] = getRandomInt(0, 5);
+                portalB[1] = getRandomInt(0, 5);
+                attempts++;
+                if (attempts == 10) {
+                    portalB[0] = 3;
+                    portalB[1] = 3;
+                    map[3][3] = "L";
+                    break;
+                }
+            } while ((portalB[0] == 2 && portalB[1] == 2) || (map[portalB[0]][portalB[1]] == "W") || (portalB[0] == portalA[0] && portalB[1] == portalA[1])); //Make sure the portal's coordinates aren't the player's start, water, or the other portal's.
+            
             displayMap();
 
             displayGuide();
