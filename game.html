@@ -27,7 +27,7 @@
 
             function displayGuide() {
                 // displays the guide for the map
-                alert("'X' = Your current location.\n'L' = Land, undiscovered and could contain resources like food.\n'W' = Water, you need a canoe to travel to that cell. You can also catch fish. Bigfoot will never be in one of these cells.\n ' ' = Land, already discovered and contains no more resources.\n 'P' = Portal, there are two of these on the map (hidden in an 'L' cell until discovered) if you travel to one of these cells you will be teleported to the other one. Bigfoot can also travel through these.");
+                alert("'X' = Your current location.\n\n'L' = Land, could contain resources like food and other events.\n\n'W' = Water, you need a canoe to travel to that cell. You can also catch fish if you have a fishing rod. Bigfoot will never be in one of these cells.\n\n'P' = Portal, there are two of these on the map (hidden in an 'L' cell until discovered) if you travel to one of these cells you will be teleported to the other one. Bigfoot can also travel through these.");
             }
 
             function addNewLine(originalString, addOn) {
@@ -209,8 +209,41 @@
                 }
             }
 
+            function isBorder(row, col) {
+                // Returns true if the cell of the arguments is on the border of the map
+                return isNorthEdge(row, col) || isNorthEastCorner(row, col) || isEastEdge(row, col) || isSouthEastCorner(row, col) || isSouthEdge(row, col) || isSouthWestCorner(row, col) || isWestEdge(row, col) || isNorthWestCorner(row, col);
+            }
 
-            //Fields
+            function getDirection(row, col) {
+                //prompts the player for a direction to travel based on what is available
+                let str = "";
+                if ((row != 0) && (checkNorth(row, col) || checkItems("canoe"))) {
+                    str += "n) - North\n";
+                }
+                if ((col != 0) && (checkWest(row, col) || checkItems("canoe"))) {
+                    str += "w) - West\n";
+                }
+                if ((col != 4) && (checkEast(row, col) || checkItems("canoe"))) {
+                    str += "e) - East\n";
+                }
+                if ((row != 4) && (checkSouth(row, col) || checkItems("canoe"))) {
+                    str += "s) - South\n"
+                }
+                return prompt("Which direction would you like to travel? (Please enter the lowercase letter next to the option)\n" + str + "m) - View map\ng) - View map guide");
+            }
+
+            function checkItems(item) {
+                // Returns true if the argument is an item the player has
+                for (i = 0; i < items.length; i++) {
+                    if (items[i] == item) {
+                        return true;
+                    }
+                }
+                return false;
+            }
+
+
+            //variables
             var bigfoot = [0, 0]; // row, col
             var player = [2, 2];
             var portalA = [0, 0];
@@ -218,8 +251,7 @@
             var canoe = [0, 0];
             var rod1 = [0, 0];
             var rod2 = [0, 0];
-            var local1 = [0, 0];
-            var local2 = [0, 0];
+            var local = [0, 0];
             var trader = [0, 0];
             var berries1 = [0, 0];
             var berries2 = [0, 0];
@@ -228,7 +260,8 @@
             var apple2 = [0, 0];
             var map = [ ["L", "L", "L", "L", "L"], ["L", "L", "L", "L", "L"], ["L", "L", "L", "L", "L"], ["L", "L", "L", "L", "L"], ["L", "L", "L", "L", "L"] ];
             var items = [];
-            var meals = 6;
+            var meals = 4;
+            var name;
 
             //MAIN CODE
 
@@ -246,36 +279,151 @@
             }
 
             map[2][2] = "X"; //Assign player starting position
-            displayMap();
+            //displayMap();
             
-            var attempts = 0;
+            //Randomly add portals to map
             do {
                 portalA[0] = getRandomInt(0, 5);
                 portalA[1] = getRandomInt(0, 5);
-                attempts++;
-                if (attempts == 10) {
-                    portalA[0] = 1;
-                    portalA[1] = 1;
-                    map[1][1] = "L";
-                    break;
-                }
             } while ((portalA[0] == 2 && portalA[1] == 2) || (map[portalA[0]][portalA[1]] == "W")); //Make sure the portal's coordinates aren't the player's start or water
-            attempts = 0; //Reset for next portal
+            // next portal
             do {
                 portalB[0] = getRandomInt(0, 5);
                 portalB[1] = getRandomInt(0, 5);
-                attempts++;
-                if (attempts == 10) {
-                    portalB[0] = 3;
-                    portalB[1] = 3;
-                    map[3][3] = "L";
-                    break;
-                }
             } while ((portalB[0] == 2 && portalB[1] == 2) || (map[portalB[0]][portalB[1]] == "W") || (portalB[0] == portalA[0] && portalB[1] == portalA[1])); //Make sure the portal's coordinates aren't the player's start, water, or the other portal's.
             
+            //For testing
+            /*
+            map[portalA[0]][portalA[1]] = "P";
+            map[portalB[0]][portalB[1]] = "P";
             displayMap();
+            */
 
-            displayGuide();
+            //Randomly add berries
+            do {
+                berries1[0] = getRandomInt(0, 5);
+                berries1[1] = getRandomInt(0, 5);
+            } while ((berries1[0] == 2 && berries1[1] == 2) || (map[berries1[0]][berries1[1]] == "W")); // Make sure the berries are not in the water or on the start.
+            do {
+                berries2[0] = getRandomInt(0, 5);
+                berries2[1] = getRandomInt(0, 5);
+            } while ((berries2[0] == 2 && berries2[1] == 2) || (map[berries2[0]][berries2[1]] == "W") || (berries2[0] == berries1[0] && berries2[1] == berries1[1])); // Make sure the berries are not in the water, on the start, or where other berries are.
+            do {
+                berries3[0] = getRandomInt(0, 5);
+                berries3[1] = getRandomInt(0, 5);
+            } while ((berries3[0] == 2 && berries3[1] == 2) || (map[berries3[0]][berries3[1]] == "W") || (berries3[0] == berries1[0] && berries3[1] == berries1[1]) || (berries3[0] == berries2[0] && berries3[1] == berries2[1])); // Make sure the berries are not in the water, on the start, or where other berries are.
+
+            //For testing
+            /*
+            map[berries1[0]][berries1[1]] = "B";
+            map[berries2[0]][berries2[1]] = "B";
+            map[berries3[0]][berries3[1]] = "B";
+            displayMap();
+            */
+
+            //Randomly add apple trees
+            do {
+                apple1[0] = getRandomInt(0, 5);
+                apple1[1] = getRandomInt(0, 5);
+            } while ((apple1[0] == 2 && apple1[1] == 2) || (map[apple1[0]][apple1[1]] == "W") || (apple1[0] == berries1[0] && apple1[1] == berries1[1]) || (apple1[0] == berries2[0] && apple1[1] == berries2[1]) || (apple1[0] == berries3[0] && apple1[1] == berries3[1])); // Make sure the apple are not in the water, on the start, or where berries are.
+            do {
+                apple2[0] = getRandomInt(0, 5);
+                apple2[1] = getRandomInt(0, 5);
+            } while ((apple2[0] == 2 && apple2[1] == 2) || (map[apple2[0]][apple2[1]] == "W") || (apple2[0] == berries1[0] && apple2[1] == berries1[1]) || (apple2[0] == berries2[0] && apple2[1] == berries2[1]) || (apple2[0] == berries3[0] && apple2[1] == berries3[1]) || (apple2[0] == apple1[0] && apple2[1] == apple1[1])); // Make sure the apple are not in the water, on the start, where berries are, or where other apple are.
+
+
+            //For testing
+            /*
+            map[apple1[0]][apple1[1]] = "A";
+            map[apple2[0]][apple2[1]] = "A";
+            displayMap();
+            */
+
+            //Randomly add canoe
+            do {
+                canoe[0] = getRandomInt(0, 5);
+                canoe[1] = getRandomInt(0, 5);
+            } while ((canoe[0] == 2 && canoe[1] == 2) || (map[canoe[0]][canoe[1]] == "W")); //Make sure canoe isn't on the start or in water
+
+            //For testing
+            /*
+            map[canoe[0]][canoe[1]] = "C";
+            displayMap();
+            */
+
+            //Randomly add fishing rods
+            do {
+                rod1[0] = getRandomInt(0, 5);
+                rod1[1] = getRandomInt(0, 5);
+            } while ((rod1[0] == 2 && rod1[1] == 2) || (map[rod1[0]][rod1[1]] == "W") || (rod1[0] == canoe[0] && rod1[1] == canoe[1])); // Make sure fishing rod isn't at the start, in the water, or where the canoe is.
+            do {
+                rod2[0] = getRandomInt(0, 5);
+                rod2[1] = getRandomInt(0, 5);
+            } while ((rod2[0] == 2 && rod2[1] == 2) || (map[rod2[0]][rod2[1]] == "W") || (rod2[0] == canoe[0] && rod2[1] == canoe[1]) || (rod2[0] == rod1[0] && rod2[1] == rod1[1])); // Make sure fishing rod isn't at the start, in the water, where the canoe is, or where the other fishing rod is.
+
+            //For testing
+            /*
+            map[rod1[0]][rod1[1]] = "Fr";
+            map[rod2[0]][rod2[1]] = "Fr";
+            displayMap();
+            */
+
+            //Randomly add local
+            do {
+                local[0] = getRandomInt(0, 5);
+                local[1] = getRandomInt(0, 5);
+                var valid = isBorder(local[0], local[1]);
+            } while ((local[0] == 2 && local[1] == 2) || (map[local[0]][local[1]] == "W") || (local[0] == portalA[0] && local[1] == portalA[1]) || (local[0] == portalB[0] && local[1] == portalB[1]) || (valid != true)); //Make sure local's location is on the border; and not the start, in the water, or in a portal
+            
+
+            //For testing
+            /*
+            map[local[0]][local[1]] = "Lo";
+            displayMap();
+            */
+
+
+            //Randomly add trader
+            do {
+                trader[0] = getRandomInt(0, 5);
+                trader[1] = getRandomInt(0, 5);
+                var valid = isBorder(trader[0], trader[1]);
+            } while ((trader[0] == 2 && trader[1] == 2) || (map[trader[0]][trader[1]] == "W") || (trader[0] == portalA[0] && trader[1] == portalA[1]) || (trader[0] == portalB[0] && trader[1] == portalB[1]) || (valid != true)); //Make sure trader's location is on the border; and not the start, in the water, or in a portal
+
+            /*
+            map[trader[0]][trader[1]] = "Tr";
+            displayMap();
+            */
+
+            //Randomly add bigfoot
+            do {
+                bigfoot[0] = getRandomInt(0, 5);
+                bigfoot[1] = getRandomInt(0, 5);
+                var valid = isBorder(bigfoot[0], bigfoot[1]);
+            } while ((bigfoot[0] == 2 && bigfoot[1] == 2) || (map[bigfoot[0]][bigfoot[1]] == "W") || (bigfoot[0] == portalA[0] && bigfoot[1] == portalA[1]) || (bigfoot[0] == portalB[0] && bigfoot[1] == portalB[1]) || (valid != true)); //Make sure bigfoot's location is on the border; and not the start, in the water, or in a portal
+
+            /*
+            map[bigfoot[0]][bigfoot[1]] = "BF";
+            displayMap();
+            */
+
+            //Gameplay starts here
+            name = prompt("Welcome to Bigfoot Tracker!\n\nPlease tell us your name.");
+            alert("Hello, " + name + ".\n\nYou have traveled to a small forest hoping to find Bigfoot. There have been many recent sightings reported in this area, which is why you have hope.");
+            alert("The helicopter has dropped you off in the evening of the day. There is still time to do a little searching today.")
+            var direction = "";
+            while ((direction != "n") && (direction != "e") && (direction != "s") && (direction != "w")) {
+                direction = getDirection(player[0], player[1]);
+                if (direction == "m") {
+                    displayMap();
+                    continue;
+                } else if (direction == "g") {
+                    displayGuide();
+                    continue;
+                }
+            }
+
+
         </script>
     </body>
 </html>
