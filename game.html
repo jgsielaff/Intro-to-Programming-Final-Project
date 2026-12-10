@@ -7,11 +7,6 @@
     </head>
     <body>
         <script>
-            //Fields
-            var bigFootCoordinates = [0, 0]; // row, col
-            var portalA = [0, 0];
-            var portalB = [0, 0];
-
             //Functions
             function displayMap() {
                 // displays the formatted map
@@ -47,63 +42,211 @@
                 return Math.floor(num);
             }
 
-            function checkAdjacent(row, col) {
-                // Returns true if all adjacent spaces are land ("L"), otherwise false
-                if (map[row - 1][col] == "L") { //check north
-                    if (map[row][col + 1] == "L") {// check east
-                        if (map[row + 1][col] == "L") { //check south
-                            if (map[row][col - 1] == "L") { //check west
-                                return true;
-                            } else {
-                                return false;
-                            }
-                        } else {
-                            return false;
-                        }
-                    } else {
-                        return false;
-                    }
+            function checkNorth(row, col) {
+                // Returns true if the cell north of the arguments is land
+                if (map[row - 1][col] == "L") {
+                    return true;
                 } else {
                     return false;
                 }
             }
 
-            function checkDiagnol(row, col) {
-                // Returns true if all cells 1 diagnol space away from the cell with the coordinates (row, col)
-                if (map[row - 1][col - 1] == "L") { // check northwest
-                    if (map[row - 1][col + 1] == "L") { //check northeast
-                        if (map[row + 1][col + 1] == "L") { //check southeast
-                            if (map[row + 1][col - 1] == "L") {// check southwest
-                                return true;    
-                            } else {
-                                return false;
-                            }
-                        } else {
-                            return false;
-                        }
-                    } else {
-                        return false;
-                    }
+            function checkEast(row, col) {
+                // Returns true if the cell east of the arguments is land
+                if (map[row][col + 1] == "L") {
+                    return true;
                 } else {
                     return false;
                 }
             }
 
-            //Main Code
+            function checkSouth(row, col) {
+                // Returns true if the cell south of the arguments is land
+                if (map[row + 1][col] == "L") {
+                    return true;
+                } else {
+                    return false;
+                }
+            }
+
+            function checkWest(row, col) {
+                // Returns true if the cell west of the arguments is land
+                if (map[row][col - 1] == "L") {
+                    return true;
+                } else {
+                    return false;
+                }
+            }
+
+            function checkNorthEast(row, col) {
+                // Returns true if the cell northeast of the arguments is land
+                if (map[row - 1][col + 1] == "L") {
+                    return true;
+                } else {
+                    return false;
+                }
+            }
+
+            function checkSouthEast(row, col) {
+                // Returns true if the cell southeast of the arguments is land
+                if (map[row + 1][col + 1] == "L") {
+                    return true;
+                } else {
+                    return false;
+                }
+            }
+
+            function checkSouthWest(row, col) {
+                // Returns true if the cell southwest of the arguments is land
+                if (map[row + 1][col - 1] == "L") {
+                    return true;
+                } else {
+                    return false;
+                }
+            }
+
+            function checkNorthWest(row, col) {
+                // Returns true if the cell northwest of the arguments is land
+                if (map[row - 1][col - 1] == "L") {
+                    return true;
+                } else {
+                    return false;
+                }
+            }
+            
+            function isNorthEdge(row, col) {
+                // Returns true if the cell of the arguments is the north edge of the map not counting corners
+                if ((row == 0) && ((col != 0) && (col != 4))) {
+                    return true;
+                } else {
+                    return false;
+                }
+            } 
+
+            function isEastEdge(row, col) {
+                // Returns true if the cell of the arguments is the east edge of the map not counting corners
+                if ((col == 4) && ((row != 0) && (row != 4))) {
+                    return true;
+                } else {
+                    return false;
+                }
+            } 
+
+            function isSouthEdge(row, col) {
+                // Returns true if the cell of the arguments is the south edge of the map not counting corners
+                if ((row == 4) && ((col != 0) && (col != 4))) {
+                    return true;
+                } else {
+                    return false;
+                }
+            } 
+
+            function isWestEdge(row, col) {
+                // Returns true if the cell of the arguments is the west edge of the map not counting corners
+                if ((col == 0) && ((row != 0) && (row != 4))) {
+                    return true;
+                } else {
+                    return false;
+                }
+            } 
+
+            function isNorthEastCorner(row, col) {
+                // Returns true if the cell of the arguments is the northeast corner on the map
+                if ((row == 0) && (col == 4)) {
+                    return true;
+                } else {
+                    return false;
+                }
+            } 
+
+            function isSouthEastCorner(row, col) {
+                // Returns true if the cell of the arguments is the southeast corner on the map
+                if ((row == 4) && (col == 4)) {
+                    return true;
+                } else {
+                    return false;
+                }
+            } 
+
+            function isSouthWestCorner(row, col) {
+                // Returns true if the cell of the arguments is the southwest corner on the map
+                if ((row == 4) && (col == 0)) {
+                    return true;
+                } else {
+                    return false;
+                }
+            } 
+
+            function isNorthWestCorner(row, col) {
+                // Returns true if the cell of the arguments is the northwest corner on the map
+                if ((row == 0) && (col == 0)) {
+                    return true;
+                } else {
+                    return false;
+                }
+            }
+            
+            function checkAllAdjacent(row, col) {
+                // Returns true if every adjacent cell to the cell of the arguments is land, including cells 1 diagnol space away from the arguments' cell
+                if (isNorthEdge(row, col)) {
+                    return checkEast(row, col) && checkSouthEast(row, col) && checkSouth(row, col) && checkSouthWest(row, col) && checkWest(row, col);
+                } else if (isNorthEastCorner(row, col)) {
+                    return checkSouth(row, col) && checkSouthWest(row, col) && checkWest(row, col);
+                } else if (isEastEdge(row, col)) {
+                    return checkNorth(row, col) && checkSouth(row, col) && checkSouthWest(row, col) && checkWest(row, col) && checkNorthWest(row, col);
+                } else if (isSouthEastCorner(row, col)) {
+                    return checkNorth(row, col) && checkWest(row, col) && checkNorthWest(row, col);
+                } else if (isSouthEdge(row, col)) {
+                    return checkNorth(row, col) && checkNorthEast(row, col) && checkEast(row, col) && checkWest(row, col) && checkNorthWest(row, col);
+                } else if (isSouthWestCorner(row, col)) {
+                    return checkNorth(row, col) && checkNorthEast(row, col) && checkEast(row, col);
+                } else if (isWestEdge(row, col)) {
+                    return checkNorth(row, col) && checkNorthEast(row, col) && checkEast(row, col) && checkSouthEast(row, col) && checkSouth(row, col);
+                } else if (isNorthWestCorner(row, col)) {
+                    return checkEast(row, col) && checkSouthEast(row, col) && checkSouth(row, col);
+                } else {// Cell is somewhere in the middle
+                    return checkNorth(row, col) && checkNorthEast(row, col) && checkEast(row, col) && checkSouthEast(row, col) && checkSouth(row, col) && checkSouthWest(row, col) && checkWest(row, col) && checkNorthWest(row, col);
+                }
+            }
+
+
+            //Fields
+            var bigfoot = [0, 0]; // row, col
+            var player = [2, 2];
+            var portalA = [0, 0];
+            var portalB = [0, 0];
+            var canoe = [0, 0];
+            var rod1 = [0, 0];
+            var rod2 = [0, 0];
+            var local1 = [0, 0];
+            var local2 = [0, 0];
+            var trader = [0, 0];
+            var berries1 = [0, 0];
+            var berries2 = [0, 0];
+            var berries3 = [0, 0];
+            var apple1 = [0, 0];
+            var apple2 = [0, 0];
             var map = [ ["L", "L", "L", "L", "L"], ["L", "L", "L", "L", "L"], ["L", "L", "L", "L", "L"], ["L", "L", "L", "L", "L"], ["L", "L", "L", "L", "L"] ];
+            var items = [];
+            var meals = 6;
+
+            //MAIN CODE
+
+            //Game Setup
             // Randomly add water to map
             var numWater = 0;
             while (numWater < 4) {
-                let row = getRandomInt(1, 4);
-                let col = getRandomInt(1, 4);
-                let valid1 = checkAdjacent(row, col) && checkDiagnol(row, col);
-                if ((valid == true) && ((row != 2) && (col != 2))) { //make sure cell isn't adjacent to another water cell or is the player's starting spot.
+                let row = getRandomInt(0, 5);
+                let col = getRandomInt(0, 5);
+                let valid = checkAllAdjacent(row, col);
+                if ((valid == true) && ((row != 2) && (col != 2)) && (map[row][col] != "W")) { //make sure cell isn't adjacent to or is another water cell or is the player's starting spot.
                     map[row][col] = "W"
                     numWater++
                 }
             }
 
             map[2][2] = "X"; //Assign player starting position
+            displayMap();
             
             var attempts = 0;
             do {
