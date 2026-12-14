@@ -44,7 +44,7 @@
 
             function checkNorth(row, col) {
                 // Returns true if the cell north of the arguments is land
-                if (map[row - 1][col] == "L") {
+                if (map[row - 1][col] != "W") {
                     return true;
                 } else {
                     return false;
@@ -53,7 +53,7 @@
 
             function checkEast(row, col) {
                 // Returns true if the cell east of the arguments is land
-                if (map[row][col + 1] == "L") {
+                if (map[row][col + 1] != "W") {
                     return true;
                 } else {
                     return false;
@@ -62,7 +62,7 @@
 
             function checkSouth(row, col) {
                 // Returns true if the cell south of the arguments is land
-                if (map[row + 1][col] == "L") {
+                if (map[row + 1][col] != "W") {
                     return true;
                 } else {
                     return false;
@@ -71,7 +71,7 @@
 
             function checkWest(row, col) {
                 // Returns true if the cell west of the arguments is land
-                if (map[row][col - 1] == "L") {
+                if (map[row][col - 1] != "W") {
                     return true;
                 } else {
                     return false;
@@ -80,7 +80,7 @@
 
             function checkNorthEast(row, col) {
                 // Returns true if the cell northeast of the arguments is land
-                if (map[row - 1][col + 1] == "L") {
+                if (map[row - 1][col + 1] != "W") {
                     return true;
                 } else {
                     return false;
@@ -89,7 +89,7 @@
 
             function checkSouthEast(row, col) {
                 // Returns true if the cell southeast of the arguments is land
-                if (map[row + 1][col + 1] == "L") {
+                if (map[row + 1][col + 1] != "W") {
                     return true;
                 } else {
                     return false;
@@ -98,7 +98,7 @@
 
             function checkSouthWest(row, col) {
                 // Returns true if the cell southwest of the arguments is land
-                if (map[row + 1][col - 1] == "L") {
+                if (map[row + 1][col - 1] != "W") {
                     return true;
                 } else {
                     return false;
@@ -107,7 +107,7 @@
 
             function checkNorthWest(row, col) {
                 // Returns true if the cell northwest of the arguments is land
-                if (map[row - 1][col - 1] == "L") {
+                if (map[row - 1][col - 1] != "W") {
                     return true;
                 } else {
                     return false;
@@ -512,7 +512,7 @@
             var validDirections = []
             var occupiedCell = "L"; //starts as land, but this will change depending on where the player is
             var isRunning = true; //Keeps the game looping
-            var gameWon;
+            var gameWon = false;
 
             //MAIN CODE
 
@@ -660,6 +660,13 @@
 
             //Gameplay starts here
             playerName = prompt("Welcome to Bigfoot Tracker!\n\nWhat is your name?");
+
+            // Select Difficulty
+            let response = "";
+            while ((response != "e") && (response != "h")) {
+                response = prompt("Before we get started. What difficulty would you like to play? (Easy means Bigfoot won't move, Hard means Bigfoot will move)\ne) - Easy\nh) - Hard");
+            }
+            const difficulty = response;
             alert("Hello, " + playerName + ".\n\nYou have traveled to a small forest hoping to find Bigfoot. There have been many recent sightings reported in this area, which is why you have hope.");
             alert("The helicopter has dropped you off in the evening of the day. There is still time to do a little searching today.")
             while (isRunning) {
@@ -667,9 +674,11 @@
                     gameWon = false;
                     break;
                 }
+
                 if (checkInventory("binocs")) { //If the player has binoculars look for Bigfoot
                     binoculars[player[0], player[1]];
                 }
+
                 if (day > 0) { //Start asking for meals on day 1
                     let numEat = "";
                     if (meals > 1) { //multiple meals remaining
@@ -683,18 +692,21 @@
                     meals -= parseInt(numEat);
                     movement += parseInt(numEat);
                 }
+
                 while (movement > 0) { //Keep moving until player has used up all movement
                     var direction = "";
-                    while (checkDirections(direction) == false) {
+                    while (checkDirections(direction) == false) { //Keep asking until player gives a valid direction
                         direction = getDirection(player[0], player[1]);
-                        if (direction == "m") {
-                            displayMap();
-                            continue;
-                        } else if (direction == "g") {
-                            displayGuide();
-                            continue;
+                        switch (direction) {
+                            case "m":
+                                displayMap();
+                                break;    
+                            case "g":
+                                displayGuide();
+                                break;
                         }
                     }
+
                     //update map and move player
                     var prevRow = player[0];
                     var prevCol = player[1];
@@ -702,6 +714,7 @@
                     map[prevRow][prevCol] = occupiedCell;
                     occupiedCell = map[player[0]][player[1]];
                     map[player[0]][player[1]] = "X";
+
                     //Check the player's new location for any new discoveries
                     if (checkBigfoot(player[0], player[1])) {
                         alert("Congratulations You Found Bigfoot!");
@@ -724,17 +737,27 @@
                     }
                     movement -= 1;
                 }
+                if (gameWon == false) {
+                    alert("That is all for today. Time to get some sleep.");
+                }
+                
 
-                //move bigfoot
-                bigfootTrail[0] = bigfoot[0];
-                bigfootTrail[1] = bigfoot[1];
-                let dir = getRandomDirection(bigfoot[0], bigfoot[1]);
-                move(bigfoot, dir);
-                checkPortals(bigfoot);
-                day += 1;
+                //move bigfoot if hard mode
+                if (difficulty == "h") {
+                    bigfootTrail[0] = bigfoot[0];
+                    bigfootTrail[1] = bigfoot[1];
+                    let dir = getRandomDirection(bigfoot[0], bigfoot[1]);
+                    move(bigfoot, dir);
+                    checkPortals(bigfoot);
+                }
+                
+                
                 if (gameWon) {
                     break;
                 }
+
+                //Next day
+                day += 1;
             }
 
             //Post game
