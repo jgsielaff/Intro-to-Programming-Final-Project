@@ -355,7 +355,22 @@
             function checkEvents(row, col) {
                 //See if the player found other people
                 if ((local[0] == row) && (local[1] == col)) {
-                    alert("You found another person who's also searching for Bigfoot! He says he believes he saw Bigfoot yesterday at ____");
+                    let coordinates = convertToLetter(bigfootTrail[0], bigfootTrail[1]);
+                    let rowDist = row - bigfootTrail[0];
+                    let colDist = col - bigfootTrail[1];
+                    let rowMessage = "";
+                    let colMessage = "";
+                    if (rowDist > 0) {
+                        rowMessage = String(Math.abs(rowDist)) + " units North of your current location.\n";
+                    } else if (rowDist < 0) {
+                        rowMessage = String(Math.abs(rowDist)) + " units South of your current location.\n"
+                    }
+                    if (colDist > 0) {
+                        colMessage = String(Math.abs(colDist)) + " units West of your current location.\n";
+                    } else if (colDist < 0) {
+                        colMessage = String(Math.abs(colDist)) + " units East of your current location.\n";
+                    }
+                    alert("You found another person who's also searching for Bigfoot! He says he believes he saw Bigfoot yesterday at " + coordinates + ".\n\n" + coordinates + " is:\n" + rowMessage + colMessage);
                     local[0] = -1;
                     local[1] = -1;
                 } else if ((trader[0] == row) && (trader[1] == col)) {
@@ -412,6 +427,7 @@
             }
 
             function getRandomDirection(row, col) {
+                // Returns a random direction after checking which ones are valid. This used to move bigfoot.
                 let options = [];
                 if ((row != 0) && (checkNorth(row, col))) {
                     options.push("n");
@@ -428,6 +444,47 @@
                 let index = getRandomInt(0, options.length);
                 return options[index];
             }
+
+            function binoculars(row, col) {
+                //This function will be called at the beginning of each new day if the player has binoculars in their inventory. This function alerts the player if bigfoot is in a straight line from them.
+                if ((col == bigfoot[1]) && (row > bigfoot[0])) { //Look North
+                    alert("You use your binoculars.");
+                    alert("Bigfoot is directly North of you!");
+                } else if ((row == bigfoot[0]) && (col < bigfoot[1])) {
+                    alert("You use your binoculars.");
+                    alert("Bigfoot is directly East of you!");
+                } else if ((col == bigfoot[1]) && (row < bigfoot[0])) {
+                    alert("You use your binoculars.");
+                    alert("Bigfoot is directly South of you!");
+                } else if ((row == bigfoot[0]) && (col > bigfoot[1])) {
+                    alert("You use your binoculars.");
+                    alert("Bigfoot is directly East of you!");
+                } else {
+                    alert("You use your binoculars.");
+                    alert("You do not see Bigfoot.");
+                }
+            }
+
+            function convertToLetter(row, col) {
+                // Convert numeric coordinates use in code like [0, 0] to A1, coordinates the player will understand 
+                let str = "";
+                let letters = ["A", "B", "C", "D", "E"];
+                str += letters[col];
+                str += row + 1;
+                return str;
+            }
+
+            function displayResults(gameWon) {
+                //Shows the player their results at the end of the game
+                let str = "Game Results:" + "\n\n";
+                if (gameWon == true) {
+                    str += playerName + " found Bigfoot in " + day + " days with " + meals + " meals remaining.";
+                } else {
+                    str += playerName + " starved on day " + day + " without ever finding Bigfoot.";
+                }
+                alert(str);
+            }
+
 
 
             //variables
@@ -447,7 +504,7 @@
             var apple2 = [0, 0];
             var map = [ ["L", "L", "L", "L", "L"], ["L", "L", "L", "L", "L"], ["L", "L", "L", "L", "L"], ["L", "L", "L", "L", "L"], ["L", "L", "L", "L", "L"] ];
             var inventory = [];
-            var meals = 4;
+            var meals = 10;
             var day = 0;
             var movement = 1;
             var bigfootTrail = [-1, -1];
@@ -610,15 +667,23 @@
                     gameWon = false;
                     break;
                 }
+                if (checkInventory("binocs")) { //If the player has binoculars look for Bigfoot
+                    binoculars[player[0], player[1]];
+                }
                 if (day > 0) { //Start asking for meals on day 1
                     let numEat = "";
-                    while ((numEat != "1") && (numEat != "2")) {
-                        numEat = prompt("Day: " + day + "\nMeals: " + meals + "\n\nHow many meals would you like to eat today. (The number of meals you eat will be the number of times you get to travel today. If you ever run out of meals you'll starve.)\n\nEnter 1 or 2");
+                    if (meals > 1) { //multiple meals remaining
+                        while ((numEat != "1") && (numEat != "2")) {
+                            numEat = prompt("Day: " + day + "\nMeals: " + meals + "\n\nHow many meals would you like to eat today. (The number of meals you eat will be the number of times you get to travel today. If you ever run out of meals you'll starve.)\n\nEnter 1 or 2");
+                        }
+                    } else { //one meal remaining
+                        alert("Today, you are eating your last meal. If you don't find food or Bigfoot, you'll starve.");
+                        numEat = 1;
                     }
                     meals -= parseInt(numEat);
                     movement += parseInt(numEat);
                 }
-                while (movement > 0) {
+                while (movement > 0) { //Keep moving until player has used up all movement
                     var direction = "";
                     while (checkDirections(direction) == false) {
                         direction = getDirection(player[0], player[1]);
@@ -643,34 +708,40 @@
                         gameWon = true;
                         break; //Game is over
                     } else {
-                        alert("Checking Fruit...");
+                        if ((occupiedCell == "W") && (checkInventory("rod"))) {//If the player is on water and has fishing rod let'em fish
+                            let numFish = getRandomInt(1, 5);
+                            meals += numFish;
+                            alert("You caught " + numFish + " fish.\n\n+" + numFish + " meals");
+                        }
                         checkFruit(player[0], player[1]);
-                        alert("Checking Items...");
                         checkItems(player[0], player[1]);
-                        alert("Checking Events...");
                         checkEvents(player[0], player[1]);
-                        alert("Checking Trail...");
                         checkBigfootTrail(player[0], player[1]);
-                        alert("Checking Portls...");
                         checkPortals(player);
+                    }
+                    if (gameWon == true) {
+                        break; //Exit game loop
                     }
                     movement -= 1;
                 }
+
                 //move bigfoot
-                alert("Assigning Bigfoot Trail...");
                 bigfootTrail[0] = bigfoot[0];
                 bigfootTrail[1] = bigfoot[1];
-                alert("Getting Random Direction...");
                 let dir = getRandomDirection(bigfoot[0], bigfoot[1]);
-                alert("Moving Bigfoot...");
                 move(bigfoot, dir);
-                alert("Checking Bifoot Portals...");
                 checkPortals(bigfoot);
+                alert("Bigfoot: " + bigfoot);
+                alert("Local: " + local);
                 day += 1;
                 if (gameWon) {
                     break;
                 }
             }
+
+            //Post game
+            displayResults(gameWon);
+            alert("You should play again sometime and try to find Bigfoot faster!");
             
 
 
