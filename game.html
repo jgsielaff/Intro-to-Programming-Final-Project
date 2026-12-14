@@ -677,7 +677,7 @@
                             numEat = prompt("Day: " + day + "\nMeals: " + meals + "\n\nHow many meals would you like to eat today. (The number of meals you eat will be the number of times you get to travel today. If you ever run out of meals you'll starve.)\n\nEnter 1 or 2");
                         }
                     } else { //one meal remaining
-                        alert("Today, you are eating your last meal. If you don't find food or Bigfoot, you'll starve.");
+                        alert("Day: " + day + "\nMeals: " + meals + "\n\nToday, you are eating your last meal. If you don't find food or Bigfoot, you'll starve.");
                         numEat = 1;
                     }
                     meals -= parseInt(numEat);
@@ -731,8 +731,6 @@
                 let dir = getRandomDirection(bigfoot[0], bigfoot[1]);
                 move(bigfoot, dir);
                 checkPortals(bigfoot);
-                alert("Bigfoot: " + bigfoot);
-                alert("Local: " + local);
                 day += 1;
                 if (gameWon) {
                     break;
@@ -741,7 +739,11 @@
 
             //Post game
             displayResults(gameWon);
-            alert("You should play again sometime and try to find Bigfoot faster!");
+            if (gameWon) {
+                alert("You should play again sometime and try to find Bigfoot faster!");
+            } else {
+                alert("You should try again and see if you can find Bigfoot.");
+            }
             
 
 
